@@ -25,6 +25,15 @@ public class Theatre {
     this.id = id;
   }
 
+  public Theatre() {}
+
+  public Theatre(int id, String name, String lcoation) {
+    super();
+    this.id = id;
+    this.name = name;
+    this.lcoation = lcoation;
+  }
+
   public String getName() {
     return name;
   }

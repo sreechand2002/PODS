@@ -1,16 +1,17 @@
 package com.example;
 
+import com.example.models.BookingReq;
 import com.example.models.Bookings;
 import com.example.models.Show;
 import com.example.models.Theatre;
+import com.example.repository.bookingRepository;
+import com.example.repository.showRepository;
 import com.example.service.bookingService;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class BookingController {
   @Autowired
   bookingService bookingsService;
+
+  @Autowired
+  showRepository sh;
+
+  @Autowired
+  bookingRepository bookingRepository;
 
   @GetMapping("/theatres")
   private List<Theatre> getAllTheatres() {
@@ -55,48 +62,34 @@ public class BookingController {
     }
   }
 
-  @PostMapping("/bookings")
-  private void bookings(@RequestBody Bookings bookings) {
-    URL url;
+  @PostMapping(value = "/bookings", consumes = MediaType.APPLICATION_JSON_VALUE)
+  private void bookings(@RequestBody BookingReq book) {
+    bookingsService.bookings(book);
+  }
+
+  @DeleteMapping("/bookings/users/{userid}")
+  private void deleteBookingById(@PathVariable("userid") int userid) {
     try {
-      url = new URL("http://localhost:8181/users/" + bookings.getUser_id());
-      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-      connection.setRequestMethod("GET");
-      int responseCode = connection.getResponseCode();
-      if (responseCode != HttpURLConnection.HTTP_OK) throw new Exception(
-        "user not registered"
-      );
-
-      Show show = bookingsService.getShowById(bookings.getShows().getId());
-      if (show == null) throw new Exception("Invalid show");
-
-      if (show.getSeats() < bookings.getSeatsBooked()) throw new Exception(
-        "Insufficient seats"
-      );
-
-      url = new URL("http://localhost:5000/wallets/" + bookings.getUser_id());
-      HttpURLConnection connection1 = (HttpURLConnection) url.openConnection();
-      connection1.setRequestMethod("GET");
-      int responseCode1 = connection1.getResponseCode();
-      if (responseCode1 != HttpURLConnection.HTTP_OK) throw new Exception(
-        "user not registered in wallet"
-      ); else {
-        BufferedReader in = new BufferedReader(
-          new InputStreamReader(connection1.getInputStream())
-        );
-        String inputLine;
-        StringBuffer response = new StringBuffer();
-
-        while ((inputLine = in.readLine()) != null) {
-          response.append(inputLine);
-        }
-        in.close();
-
-        System.out.println(response.toString());
-      }
+      bookingsService.deleteBookingById(userid);
     } catch (Exception e) {
-      e.printStackTrace();
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
+  }
+
+  @DeleteMapping("/bookings/users/{userid}/shows/{showid}")
+  private void deleteUserShow(
+    @PathVariable("userid") int userid,
+    @PathVariable("showid") int showid
+  ) {
+    try {
+      bookingsService.deleteUserShow(userid, showid);
+    } catch (Exception e) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+  }
+
+  @DeleteMapping("/bookings")
+  private void deleteAll() {
+    bookingsService.deleteAll();
   }
 }

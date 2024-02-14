@@ -25,6 +25,18 @@ public class Show {
   @Column
   private String title;
 
+  public Show() {}
+
+  public Show(int id, String title, int price, int seats, Theatre theatre) {
+    super();
+    this.id = id;
+    this.title = title;
+    this.price = price;
+    this.seats_available = seats;
+
+    this.theatre = theatre;
+  }
+
   public int getId() {
     return id;
   }
@@ -49,12 +61,12 @@ public class Show {
     this.price = price;
   }
 
-  public int getSeats() {
-    return seats;
+  public int getSeats_available() {
+    return seats_available;
   }
 
-  public void setSeats(int seats) {
-    this.seats = seats;
+  public void setSeats_available(int seats_available) {
+    this.seats_available = seats_available;
   }
 
   public Theatre getTheatre() {
@@ -69,7 +81,7 @@ public class Show {
   private int price;
 
   @Column
-  private int seats;
+  private int seats_available;
 
   @OneToMany(mappedBy = "shows", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
   private List<Bookings> bookings;

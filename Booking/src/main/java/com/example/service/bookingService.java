@@ -1,16 +1,32 @@
 package com.example.service;
 
+import com.example.models.BookingReq;
 import com.example.models.Bookings;
 import com.example.models.Show;
 import com.example.models.Theatre;
+import com.example.models.Wallet;
 import com.example.repository.bookingRepository;
 import com.example.repository.showRepository;
 import com.example.repository.theatreRepository;
+import jakarta.annotation.PostConstruct;
+import java.io.File;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class bookingService {
@@ -22,6 +38,54 @@ public class bookingService {
 
   @Autowired
   bookingRepository bookingsRepository;
+
+  
+  @PostConstruct
+  public void initializeTheatreList() {
+    File file = new File("theatres.csv.txt");
+
+    try (Scanner sc = new Scanner(file)) {
+      sc.nextLine();
+      while (sc.hasNextLine()) {
+        String line = sc.nextLine();
+        String[] values = line.split(",");
+        Theatre th = new Theatre(Integer.parseInt(values[0]), values[1], values[2]);
+
+        theatresRepository.save(th);
+      }
+    } catch (NumberFormatException e) {
+      e.printStackTrace();
+    } catch (Exception e) {
+      System.out.println(e.getMessage());
+    }
+    
+    file = new File("shows.csv.txt");
+
+    try (Scanner sc = new Scanner(file)) {
+      sc.nextLine();
+      while (sc.hasNextLine()) {
+        String line = sc.nextLine();
+        String[] values = line.split(",");
+        Theatre theatre = getTheatreById(Integer.parseInt(values[1]));
+        Show sh = new Show(
+          Integer.parseInt(values[0]),
+          values[2],
+          Integer.parseInt(values[3]),
+          Integer.parseInt(values[4]),
+          theatre
+        );
+        showsRepository.save(sh);
+      }
+    } catch (NumberFormatException e) {
+      e.printStackTrace();
+    } catch (Exception e) {
+      System.out.println(e.getMessage());
+    }
+  }
+
+  public Theatre getTheatreById(int id) {
+    return theatresRepository.findById(id).get();
+  }
 
   public List<Theatre> getAllTheatre() {
     List<Theatre> theatre = new ArrayList<Theatre>();
@@ -41,11 +105,126 @@ public class bookingService {
   }
 
   public List<Bookings> getBookingsByUser(int id) {
-    List<Integer> ids = Arrays.asList(id);
-    return (List<Bookings>) bookingsRepository.findAllById(ids);
+    return (List<Bookings>) bookingsRepository.getBookingsByUser(id);
   }
 
-  public void bookings(Bookings bookings) {
-    bookingsRepository.save(bookings);
+  public void bookings(BookingReq book) {
+	  URL url;
+	    try {
+	      url = new URL("http://host.docker.internal:8080/users/" + book.getUser_id());
+	      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+	      connection.setRequestMethod("GET");
+	      int responseCode = connection.getResponseCode();
+
+	      if (responseCode != HttpURLConnection.HTTP_OK) throw new Exception(
+	        "user not registered"
+	      );
+
+	      Show show = getShowById(book.getShow_id());
+	      if (show == null) throw new Exception("Invalid show"); else if (
+	        show.getSeats_available() < book.getSeats_booked()
+	      ) throw new Exception("Insufficient seats"); else {
+	        show.setSeats_available(show.getSeats_available() - book.getSeats_booked());
+	        showsRepository.save(show);
+	        String url1 = "http://host.docker.internal:8082/wallets/" + book.getUser_id();
+	        HttpHeaders headers = new HttpHeaders();
+	        headers.setContentType(MediaType.APPLICATION_JSON);
+
+	        Integer price = (Integer) (show.getPrice() * book.getSeats_booked());
+	        Map<String, String> requestBody = new HashMap<>();
+	        requestBody.put("action", "debit");
+	        requestBody.put("amount", price.toString());
+
+	        HttpEntity<Map<String, String>> requestEntity = new HttpEntity<>(
+	          requestBody,
+	          headers
+	        );
+
+	        RestTemplate restTemplate = new RestTemplate();
+
+	        ResponseEntity<Wallet> responseEntity = restTemplate.exchange(
+	          url1,
+	          HttpMethod.PUT,
+	          requestEntity,
+	          Wallet.class
+	        );
+	        Wallet wallet = responseEntity.getBody();
+	        System.out.println(wallet.getBalance());
+	        
+	        Bookings bookings = new Bookings(book.getSeats_booked(),book.getUser_id(),show);
+	        bookingsRepository.save(bookings);
+	      }
+	    } catch (Exception e) {
+	      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+	    }
+   
   }
+
+  public void deleteBookingById(int id) {
+	  List<Bookings> bookings = getBookingsByUser(id);
+	
+	  for(Bookings B: bookings) {
+		  returnMoney(B);
+	  }
+	  bookingsRepository.deleteBookingById(id);
+  }
+  
+  
+  public Object deleteUserShow(int userid, int showid) {
+	  boolean c = false;
+	  List<Bookings> bookings = getBookingsByUser(userid);
+	  for(Bookings B: bookings) {
+		  Show show = B.getShows();
+		  System.out.println(B.getId());
+		  if(show.getId() == showid) {
+			  returnMoney(B);  
+			 c= true;
+		  }		 
+	  }
+	  if(c)
+	  bookingsRepository.deleteUserShow(userid,showid);
+	  return null;
+  }
+  public void deleteAll() {
+	  List<Bookings> bookings = (List<Bookings>)bookingsRepository.findAll();
+	  for(Bookings B: bookings) {
+		  int s = B.getSeats_Booked();
+		  
+		  returnMoney(B);
+		  
+	  }
+	  bookingsRepository.deleteAll();
+  }
+  
+  public void returnMoney(Bookings B) {
+	
+		  int s = B.getSeats_Booked();
+		  Show show = B.getShows();
+		  Integer amt = show.getPrice()*s;
+		  String url1 = "http://host.docker.internal:8082/wallets/" + B.getUser_id();
+	        HttpHeaders headers = new HttpHeaders();
+	        headers.setContentType(MediaType.APPLICATION_JSON);
+
+	        
+	        Map<String, String> requestBody = new HashMap<>();
+	        requestBody.put("action", "credit");
+	        requestBody.put("amount", amt.toString());
+
+	        HttpEntity<Map<String, String>> requestEntity = new HttpEntity<>(
+	          requestBody,
+	          headers
+	        );
+
+	        RestTemplate restTemplate = new RestTemplate();
+
+	        ResponseEntity<Wallet> responseEntity = restTemplate.exchange(
+	          url1,
+	          HttpMethod.PUT,
+	          requestEntity,
+	          Wallet.class
+	        );
+		  show.setSeats_available(show.getSeats_available()+s);
+		  showsRepository.save(show);
+	  }
+  
 }

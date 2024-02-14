@@ -18,10 +18,19 @@ public class Bookings {
   private int id;
 
   @Column
-  private int seatsBooked;
+  private int seats_Booked;
 
   @Column
   private int user_id;
+
+  public Bookings(int seatsBooked, int user_id, Show shows) {
+    super();
+    this.seats_Booked = seatsBooked;
+    this.user_id = user_id;
+    this.shows = shows;
+  }
+
+  public Bookings() {}
 
   public int getUser_id() {
     return user_id;
@@ -39,12 +48,12 @@ public class Bookings {
     this.id = id;
   }
 
-  public int getSeatsBooked() {
-    return seatsBooked;
+  public int getSeats_Booked() {
+    return seats_Booked;
   }
 
-  public void setSeatsBooked(int seatsBooked) {
-    this.seatsBooked = seatsBooked;
+  public void setSeats_Booked(int seats_Booked) {
+    this.seats_Booked = seats_Booked;
   }
 
   @ManyToOne
