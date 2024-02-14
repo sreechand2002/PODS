@@ -3,7 +3,7 @@ package com.wallet;
 import com.wallet.model.Transaction;
 import com.wallet.model.Wallet;
 import com.wallet.service.WalletService;
-import java.util.Arrays;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -23,12 +23,12 @@ public class WalletController {
 
   @GetMapping("/wallets/{userid}")
   private Wallet getWallet(@PathVariable("userid") int userid) {
-    try {
-      return walletService.getWallet(userid);
-    } catch (Exception e) {
-      // TODO: handle exception
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-    }
+	  Wallet wallet = walletService.getWallet(userid);
+	  if(wallet!=null)
+		  return wallet;
+	  else 
+		  throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+   
   }
 
   @PutMapping("/wallets/{user_id}")
@@ -36,20 +36,61 @@ public class WalletController {
     @PathVariable int user_id,
     @RequestBody Transaction trans
   ) {
+//	  String action = trans.getAction();
+//	  if(!walletService.getuser(user_id))
+//		  return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+//	  else {
+//		  Wallet wallet = walletService.getWallet(user_id);
+//		  if(wallet == null && action.equalsIgnoreCase("credit")) {
+//			  wallet = new Wallet(user_id,trans.getAmount());
+//			  walletService.updateWallet(wallet);
+//			  return new ResponseEntity<>(wallet,HttpStatus.OK);
+//		  }
+//		  else if(wallet == null && action.equalsIgnoreCase("debit")) {
+//			  wallet = new Wallet(user_id,0);
+//			  walletService.updateWallet(wallet);
+//			  return new ResponseEntity<>(wallet,HttpStatus.OK);
+//		  }
+//		  else if(wallet !=null) {
+//			  if(action.equalsIgnoreCase("credit")) {
+//				wallet.setBalance(wallet.getBalance() + trans.getAmount());
+//		        walletService.updateWallet(wallet);
+//				  return new ResponseEntity<>(wallet,HttpStatus.OK);
+//			  }
+//			  else if(action.equalsIgnoreCase("debit")) {
+//				  if (trans.getAmount() > wallet.getBalance()) {
+//			          return new ResponseEntity<>(
+//			            "Insufficient Balance",
+//			            HttpStatusCode.valueOf(400)
+//			          );
+//			        } else {
+//			          wallet.setBalance(wallet.getBalance() - trans.getAmount());
+//			          walletService.updateWallet(wallet);
+//			           return new ResponseEntity<>(wallet,HttpStatus.OK);
+//			        }
+//		  }
+//	  }
+//		  return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    String action = trans.getAction();
+    Wallet wallet = walletService.getWallet(user_id);
+    if (walletService.getuser(user_id) == false) {
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
     try {
-      Wallet wallet;
-      try {
-        wallet = walletService.getWallet(user_id);
-      } catch (Exception e) {
-        wallet = new Wallet(user_id, 0);
-        walletService.updateWallet(wallet);
-        return new ResponseEntity<>(wallet, HttpStatus.OK);
-      }
-
-      if (trans.getAction().equalsIgnoreCase("credit")) {
+      if (walletService.getuser(user_id) && wallet == null) {
+        if (action.equalsIgnoreCase("credit")) {
+          wallet = new Wallet(user_id, trans.getAmount());
+          walletService.updateWallet(wallet);
+          return new ResponseEntity<>(wallet, HttpStatus.OK);
+        } else {
+          wallet = new Wallet(user_id, 0);
+          walletService.updateWallet(wallet);
+          return new ResponseEntity<>(wallet, HttpStatus.OK);
+        }
+      } else if (trans.getAction().equalsIgnoreCase("credit") && wallet != null) {
         wallet.setBalance(wallet.getBalance() + trans.getAmount());
         walletService.updateWallet(wallet);
-      } else if (trans.getAction().equalsIgnoreCase("debit")) {
+      } else if (trans.getAction().equalsIgnoreCase("debit") && wallet != null) {
         if (trans.getAmount() > wallet.getBalance()) {
           return new ResponseEntity<>(
             "Insufficient Balance",
@@ -63,10 +104,11 @@ public class WalletController {
 
       return new ResponseEntity<>(wallet, HttpStatus.OK);
     } catch (Exception e) {
-      System.out.println(Arrays.toString(e.getStackTrace()));
-      return new ResponseEntity<>(e.getStackTrace(), HttpStatus.BAD_GATEWAY);
+      
+      return new ResponseEntity<>(e.getStackTrace(), HttpStatus.BAD_REQUEST);
     }
   }
+  
 
   @DeleteMapping("/wallets/{userid}")
   private void deleteWalletById(@PathVariable("userid") int userid) {

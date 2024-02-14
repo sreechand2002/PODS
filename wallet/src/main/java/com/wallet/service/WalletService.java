@@ -15,7 +15,7 @@ public class WalletService {
   public Boolean getuser(int id) {
     URL url;
     try {
-      url = new URL("http://localhost:8181/users/" + id);
+      url = new URL("http://host.docker.internal:8181/users/" + id);
       HttpURLConnection connection = (HttpURLConnection) url.openConnection();
       connection.setRequestMethod("GET");
       int responseCode = connection.getResponseCode();
@@ -28,7 +28,7 @@ public class WalletService {
   }
 
   public Wallet getWallet(int id) {
-    if (getuser(id)) return walletRepo.findById(id).get();
+    if (getuser(id)) return walletRepo.getWallet(id);
     return null;
   }
 
