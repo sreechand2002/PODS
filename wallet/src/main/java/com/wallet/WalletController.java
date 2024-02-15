@@ -36,67 +36,46 @@ public class WalletController {
     @PathVariable int user_id,
     @RequestBody Transaction trans
   ) {
-//	  String action = trans.getAction();
-//	  if(!walletService.getuser(user_id))
-//		  return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-//	  else {
-//		  Wallet wallet = walletService.getWallet(user_id);
-//		  if(wallet == null && action.equalsIgnoreCase("credit")) {
-//			  wallet = new Wallet(user_id,trans.getAmount());
-//			  walletService.updateWallet(wallet);
-//			  return new ResponseEntity<>(wallet,HttpStatus.OK);
-//		  }
-//		  else if(wallet == null && action.equalsIgnoreCase("debit")) {
-//			  wallet = new Wallet(user_id,0);
-//			  walletService.updateWallet(wallet);
-//			  return new ResponseEntity<>(wallet,HttpStatus.OK);
-//		  }
-//		  else if(wallet !=null) {
-//			  if(action.equalsIgnoreCase("credit")) {
-//				wallet.setBalance(wallet.getBalance() + trans.getAmount());
-//		        walletService.updateWallet(wallet);
-//				  return new ResponseEntity<>(wallet,HttpStatus.OK);
-//			  }
-//			  else if(action.equalsIgnoreCase("debit")) {
-//				  if (trans.getAmount() > wallet.getBalance()) {
-//			          return new ResponseEntity<>(
-//			            "Insufficient Balance",
-//			            HttpStatusCode.valueOf(400)
-//			          );
-//			        } else {
-//			          wallet.setBalance(wallet.getBalance() - trans.getAmount());
-//			          walletService.updateWallet(wallet);
-//			           return new ResponseEntity<>(wallet,HttpStatus.OK);
-//			        }
-//		  }
-//	  }
-//		  return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     String action = trans.getAction();
     Wallet wallet = walletService.getWallet(user_id);
+    //check if the amount is negative
+    if(trans.getAmount() < 0)
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+
+    //check if user exists or not
     if (walletService.getuser(user_id) == false) {
       return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
     try {
+
+      //if user exists and doesnt has a wallet 
       if (walletService.getuser(user_id) && wallet == null) {
         if (action.equalsIgnoreCase("credit")) {
           wallet = new Wallet(user_id, trans.getAmount());
           walletService.updateWallet(wallet);
           return new ResponseEntity<>(wallet, HttpStatus.OK);
-        } else {
+        } 
+        else {
           wallet = new Wallet(user_id, 0);
           walletService.updateWallet(wallet);
           return new ResponseEntity<>(wallet, HttpStatus.OK);
         }
-      } else if (trans.getAction().equalsIgnoreCase("credit") && wallet != null) {
+      } 
+
+      //if user has wallet and wants to credit 
+      else if (trans.getAction().equalsIgnoreCase("credit") && wallet != null) {
         wallet.setBalance(wallet.getBalance() + trans.getAmount());
         walletService.updateWallet(wallet);
-      } else if (trans.getAction().equalsIgnoreCase("debit") && wallet != null) {
+      } 
+      //checking for insufficeint balance 
+      else if (trans.getAction().equalsIgnoreCase("debit") && wallet != null) {
         if (trans.getAmount() > wallet.getBalance()) {
           return new ResponseEntity<>(
             "Insufficient Balance",
             HttpStatusCode.valueOf(400)
           );
-        } else {
+        } 
+        else {
           wallet.setBalance(wallet.getBalance() - trans.getAmount());
           walletService.updateWallet(wallet);
         }

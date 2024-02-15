@@ -13,15 +13,17 @@ public class WalletService {
   WalletRepo walletRepo;
 
   public Boolean getuser(int id) {
+
     URL url;
     try {
+      //check if the user is registered
       url = new URL("http://host.docker.internal:8080/users/" + id);
       HttpURLConnection connection = (HttpURLConnection) url.openConnection();
       connection.setRequestMethod("GET");
       int responseCode = connection.getResponseCode();
       if (responseCode == HttpURLConnection.HTTP_OK) return true;
       return false;
-    } catch (Exception e) { // TODO Auto-generated catch block
+    } catch (Exception e) {
       e.printStackTrace();
       return false;
     }

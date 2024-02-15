@@ -39,7 +39,7 @@ public class bookingService {
   @Autowired
   bookingRepository bookingsRepository;
 
-  
+  //Populating the H2 DB with csv values
   @PostConstruct
   public void initializeTheatreList() {
     File file = new File("theatres.csv.txt");
@@ -105,6 +105,7 @@ public class bookingService {
   }
 
   public List<Bookings> getBookingsByUser(int id) {
+	//check if user exists 
 	URL url;
 	    try {
 	      url = new URL("http://host.docker.internal:8080/users/" + id);
@@ -124,6 +125,7 @@ public class bookingService {
   public void bookings(BookingReq book) {
 	  URL url;
 	    try {
+			//check if user exist 
 	      url = new URL("http://host.docker.internal:8080/users/" + book.getUser_id());
 	      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 	      connection.setRequestMethod("GET");
@@ -133,10 +135,15 @@ public class bookingService {
 	        "user not registered"
 	      );
 
+		  //check if show exists
+
 	      Show show = getShowById(book.getShow_id());
-	      if (show == null) throw new Exception("Invalid show"); else if (
-	        show.getSeats_available() < book.getSeats_booked()
-	      ) throw new Exception("Insufficient seats"); else {
+	      if (show == null) 
+		  	throw new Exception("Invalid show"); 
+		  else if (show.getSeats_available() < book.getSeats_booked()) 
+		  	throw new Exception("Insufficient seats"); 
+		  else {
+			//Reduce the no of seats booked
 	        show.setSeats_available(show.getSeats_available() - book.getSeats_booked());
 	        showsRepository.save(show);
 	        String url1 = "http://host.docker.internal:8082/wallets/" + book.getUser_id();
@@ -148,13 +155,15 @@ public class bookingService {
 	        requestBody.put("action", "debit");
 	        requestBody.put("amount", price.toString());
 
+			//setting up request for the wallet service
 	        HttpEntity<Map<String, String>> requestEntity = new HttpEntity<>(
 	          requestBody,
 	          headers
 	        );
 
 	        RestTemplate restTemplate = new RestTemplate();
-
+			
+			//updating wallet amount 
 	        ResponseEntity<Wallet> responseEntity = restTemplate.exchange(
 	          url1,
 	          HttpMethod.PUT,
@@ -164,6 +173,7 @@ public class bookingService {
 	        Wallet wallet = responseEntity.getBody();
 	        System.out.println(wallet.getBalance());
 	        
+			//saving the bookings details to the database
 	        Bookings bookings = new Bookings(book.getSeats_booked(),book.getUser_id(),show);
 	        bookingsRepository.save(bookings);
 	      }
@@ -201,13 +211,14 @@ public class bookingService {
 	  List<Bookings> bookings = (List<Bookings>)bookingsRepository.findAll();
 	  for(Bookings B: bookings) {
 		  int s = B.getSeats_Booked();
-		  
 		  returnMoney(B);
-		  
 	  }
 	  bookingsRepository.deleteAll();
   }
+
+
   
+  //fucntion to return money and seats back to the user wallet and seat pool respectively
   public void returnMoney(Bookings B) {
 	
 		  int s = B.getSeats_Booked();
