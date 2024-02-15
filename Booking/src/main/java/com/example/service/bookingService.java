@@ -93,7 +93,7 @@ public class bookingService {
     return theatre;
   }
 
-  public List<Show> getShowByTheatre(Integer id) {
+  public List<Show> getShowByTheatre(int id) {
     if (
       theatresRepository.findById(id).get() != null
     ) return showsRepository.getShowByTheatre(id);
@@ -105,7 +105,20 @@ public class bookingService {
   }
 
   public List<Bookings> getBookingsByUser(int id) {
-    return (List<Bookings>) bookingsRepository.getBookingsByUser(id);
+	URL url;
+	    try {
+	      url = new URL("http://host.docker.internal:8080/users/" + id);
+	      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+	      connection.setRequestMethod("GET");
+	      int responseCode = connection.getResponseCode();
+
+	      if (responseCode == HttpURLConnection.HTTP_OK) return (List<Bookings>) bookingsRepository.getBookingsByUser(id);
+		}
+		catch (Exception e){
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+		}
+		return null;
+    
   }
 
   public void bookings(BookingReq book) {
@@ -162,7 +175,6 @@ public class bookingService {
 
   public void deleteBookingById(int id) {
 	  List<Bookings> bookings = getBookingsByUser(id);
-	
 	  for(Bookings B: bookings) {
 		  returnMoney(B);
 	  }
