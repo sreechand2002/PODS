@@ -4,6 +4,7 @@ userServiceURL = "http://localhost:8080"
 bookingServiceURL = "http://localhost:8081"
 walletServiceURL = "http://localhost:8082"
 
+#chekcing if the application can handle negative amount in the credit
 
 def main():
     name = "John Doe"
@@ -43,7 +44,7 @@ def add_money_and_check_detail(name, email, showID, walletAmount):
         else:
             print("test case failed")
     except Exception as e:
-        logging.exception(e) 
+      
         print("Some Exception Occurred")
 
 

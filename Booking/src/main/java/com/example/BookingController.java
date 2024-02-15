@@ -10,6 +10,7 @@ import com.example.service.bookingService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,11 +70,10 @@ public class BookingController {
 
   @DeleteMapping("/bookings/users/{userid}")
   private void deleteBookingById(@PathVariable("userid") int userid) {
-    try {
-      bookingsService.deleteBookingById(userid);
-    } catch (Exception e) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-    }
+      boolean c = bookingsService.deleteBookingById(userid);
+      if(!c)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    
   }
 
   @DeleteMapping("/bookings/users/{userid}/shows/{showid}")
@@ -81,15 +81,14 @@ public class BookingController {
     @PathVariable("userid") int userid,
     @PathVariable("showid") int showid
   ) {
-    try {
-      bookingsService.deleteUserShow(userid, showid);
-    } catch (Exception e) {
+      boolean c = bookingsService.deleteUserShow(userid, showid);
+      if(!c)
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
-  }
+  
 
   @DeleteMapping("/bookings")
-  private void deleteAll() {
-    bookingsService.deleteAll();
+  private void deleteAllBookings() {
+    bookingsService.deleteAllBookings();
   }
 }

@@ -47,7 +47,7 @@ def add_money_and_check_detail(name, email, showID, walletAmount):
             print("test case failed")
         
     except Exception as e:
-        logging.exception(e)
+     
         print("Some Exception Occurred")
 
 

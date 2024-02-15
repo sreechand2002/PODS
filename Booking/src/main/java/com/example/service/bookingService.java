@@ -22,6 +22,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -183,34 +184,50 @@ public class bookingService {
    
   }
 
-  public void deleteBookingById(int id) {
-	  List<Bookings> bookings = getBookingsByUser(id);
-	  for(Bookings B: bookings) {
-		  returnMoney(B);
-	  }
-	  bookingsRepository.deleteBookingById(id);
+  public boolean deleteBookingById(int id) {
+	try {
+		List<Bookings> bookings = getBookingsByUser(id);
+		boolean ans=false;
+		System.out.println(bookings);
+		if(!bookings.isEmpty())
+		ans=true;
+		for(Bookings B: bookings) {
+			returnMoney(B);
+		}
+		bookingsRepository.deleteBookingById(id);
+		return ans;
+	} catch (Exception e) {
+		throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+	}
   }
   
   
-  public Object deleteUserShow(int userid, int showid) {
-	  boolean c = false;
-	  List<Bookings> bookings = getBookingsByUser(userid);
-	  for(Bookings B: bookings) {
-		  Show show = B.getShows();
-		  System.out.println(B.getId());
-		  if(show.getId() == showid) {
-			  returnMoney(B);  
-			 c= true;
-		  }		 
-	  }
-	  if(c)
-	  bookingsRepository.deleteUserShow(userid,showid);
-	  return null;
+  public boolean deleteUserShow(int userid, int showid) {
+	try {
+		boolean c = false;
+		List<Bookings> bookings = getBookingsByUser(userid);
+		if(!bookings.isEmpty()) {
+		  for(Bookings B: bookings) {
+			Show show = B.getShows();
+			System.out.println(B.getId());
+			if(show.getId() == showid) {
+				returnMoney(B);  
+			   	c= true;
+			}		 
+		}
+	}
+	if(c)
+		bookingsRepository.deleteUserShow(userid,showid);
+	return c;
+	} catch (Exception e) {
+		throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+	}
+	 
+	  
   }
-  public void deleteAll() {
+  public void deleteAllBookings() {
 	  List<Bookings> bookings = (List<Bookings>)bookingsRepository.findAll();
 	  for(Bookings B: bookings) {
-		  int s = B.getSeats_Booked();
 		  returnMoney(B);
 	  }
 	  bookingsRepository.deleteAll();
@@ -224,6 +241,7 @@ public class bookingService {
 		  int s = B.getSeats_Booked();
 		  Show show = B.getShows();
 		  Integer amt = show.getPrice()*s;
+		  System.out.println(B.getUser_id());
 		  String url1 = "http://host.docker.internal:8082/wallets/" + B.getUser_id();
 	        HttpHeaders headers = new HttpHeaders();
 	        headers.setContentType(MediaType.APPLICATION_JSON);
@@ -240,7 +258,8 @@ public class bookingService {
 
 	        RestTemplate restTemplate = new RestTemplate();
 
-	        ResponseEntity<Wallet> responseEntity = restTemplate.exchange(
+	        @SuppressWarnings("null")
+			ResponseEntity<Wallet> responseEntity = restTemplate.exchange(
 	          url1,
 	          HttpMethod.PUT,
 	          requestEntity,
