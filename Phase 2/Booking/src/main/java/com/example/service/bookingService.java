@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -28,6 +30,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class bookingService {
@@ -84,16 +87,22 @@ public class bookingService {
     }
   }
 
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public Theatre getTheatreById(int id) {
     return theatresRepository.findById(id).get();
   }
 
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public List<Theatre> getAllTheatre() {
     List<Theatre> theatre = new ArrayList<Theatre>();
     theatresRepository.findAll().forEach(theatre1 -> theatre.add(theatre1));
     return theatre;
   }
 
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public List<Show> getShowByTheatre(int id) {
     if (
       theatresRepository.findById(id).get() != null
@@ -101,15 +110,19 @@ public class bookingService {
     return null;
   }
 
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public Show getShowById(int id) {
     return showsRepository.findById(id).get();
   }
 
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public List<Bookings> getBookingsByUser(int id) {
 	//check if user exists 
 	URL url;
 	    try {
-	      url = new URL("http://host.docker.internal:8080/users/" + id);
+	      url = new URL("http://user-service:8080/users/" + id);
 	      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 	      connection.setRequestMethod("GET");
 	      int responseCode = connection.getResponseCode();
@@ -123,11 +136,15 @@ public class bookingService {
     
   }
 
+
+
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public void bookings(BookingReq book) {
 	  URL url;
 	    try {
 			//check if user exist 
-	      url = new URL("http://host.docker.internal:8080/users/" + book.getUser_id());
+	      url = new URL("http://user-service:8080/users/" + book.getUser_id());
 	      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 	      connection.setRequestMethod("GET");
 	      int responseCode = connection.getResponseCode();
@@ -147,7 +164,7 @@ public class bookingService {
 			//Reduce the no of seats booked
 	        show.setSeats_available(show.getSeats_available() - book.getSeats_booked());
 	        showsRepository.save(show);
-	        String url1 = "http://host.docker.internal:8082/wallets/" + book.getUser_id();
+	        String url1 = "http://wallet-service:8082/wallets/" + book.getUser_id();
 	        HttpHeaders headers = new HttpHeaders();
 	        headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -184,6 +201,8 @@ public class bookingService {
    
   }
 
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public boolean deleteBookingById(int id) {
 	try {
 		List<Bookings> bookings = getBookingsByUser(id);
@@ -201,7 +220,8 @@ public class bookingService {
 	}
   }
   
-  
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public boolean deleteUserShow(int userid, int showid) {
 	try {
 		boolean c = false;
@@ -222,9 +242,11 @@ public class bookingService {
 	} catch (Exception e) {
 		throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
 	}
-	 
-	  
+	   
   }
+
+  @Transactional
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
   public void deleteAllBookings() {
 	  List<Bookings> bookings = (List<Bookings>)bookingsRepository.findAll();
 	  for(Bookings B: bookings) {
@@ -242,7 +264,7 @@ public class bookingService {
 		  Show show = B.getShows();
 		  Integer amt = show.getPrice()*s;
 		  System.out.println(B.getUser_id());
-		  String url1 = "http://host.docker.internal:8082/wallets/" + B.getUser_id();
+		  String url1 = "http://wallet-service:8082/wallets/" + B.getUser_id();
 	        HttpHeaders headers = new HttpHeaders();
 	        headers.setContentType(MediaType.APPLICATION_JSON);
 
