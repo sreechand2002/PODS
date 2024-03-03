@@ -44,6 +44,7 @@ def add_money_and_check_detail(name, email, showID, walletAmount):
         delete_users()
         new_user = create_user(name, email)
         new_userid = new_user.json()['id']
+        print(new_userid)
         update_wallet(new_userid,"credit",walletAmount)
         new_booking = {"show_id": showID, "user_id": new_userid, "seats_booked": 1}
         requests.post(bookingServiceURL + "/bookings", json=new_booking)

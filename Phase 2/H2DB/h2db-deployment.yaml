@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: h2db
-          image: database:latest
+          image: h2db:latest
           imagePullPolicy: Never
           ports:
             - containerPort: 9082
