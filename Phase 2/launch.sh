@@ -32,7 +32,7 @@ kubectl apply -f service.yaml
 cd ../Booking
 docker build -t $BOOKING_IMAGE .
 kubectl apply -f book-service-deployment.yaml
-kubectl apply -f booking-service-service.yaml
+kubectl apply -f book-service-service.yaml
 
 sleep 10
 
