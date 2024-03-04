@@ -150,11 +150,11 @@ public class bookingService {
 	      );
 
 
-		//   url = new URL("https://wallet-service:8082/wallets/"+book.getUser_id());
-		//   HttpURLConnection con = (HttpURLConnection) url.openConnection();
-		//   con.setRequestMethod("GET");
-		//   responseCode = con.getResponseCode();
-		//   if(responseCode != HttpURLConnection.HTTP_OK) throw new Exception("user doesnt have a wallet");
+		  url = new URL("https://wallet-service:8082/wallets/"+book.getUser_id());
+		  HttpURLConnection con = (HttpURLConnection) url.openConnection();
+		  con.setRequestMethod("GET");
+		  responseCode = con.getResponseCode();
+		  if(responseCode != HttpURLConnection.HTTP_OK) throw new Exception("user doesnt have a wallet");
 
 		  //check if show exists
 
