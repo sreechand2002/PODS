@@ -20,14 +20,14 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-//This class contains all the business logic all operations related to wallet entity
+
 @Service
 public class WalletService {
 
 	@Autowired
     private WalletRepository walletRepository;
 
-	//Return wallet with given userId
+	
 	@Transactional(isolation = Isolation.SERIALIZABLE)
     public ResponseEntity<?> getByUserid(Integer user_id){
         Optional<Wallet> walletOptional = walletRepository.findById(user_id);
@@ -36,13 +36,13 @@ public class WalletService {
             Wallet wallet = walletOptional.get();
             return new ResponseEntity<>(wallet, HttpStatus.OK);
         } 
-        //Send not found if user doesn't have any wallet
+      
         else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
 
-    //delete wallet of user with given userId
+  
 	@Transactional(isolation = Isolation.SERIALIZABLE)
     public ResponseEntity<?> delByUserid(Integer user_id){
         Optional<Wallet> walletOptional = walletRepository.findById(user_id);
@@ -51,13 +51,13 @@ public class WalletService {
             walletRepository.deleteById(user_id);
             return new ResponseEntity<>(HttpStatus.OK);
         }
-      //Send not found if user doesn't have any wallet
+    
         else {
             return new ResponseEntity<>("Wallet not found", HttpStatus.NOT_FOUND);
         }
     }
 
-    //Update the balance of the balance
+   
     @Transactional(isolation = Isolation.SERIALIZABLE, propagation = Propagation.REQUIRES_NEW)
     @Retryable(backoff = @Backoff(delay=50, maxDelay = 500), maxAttempts = 15)
     public ResponseEntity<?> updateWalletBalance(Integer user_id,
