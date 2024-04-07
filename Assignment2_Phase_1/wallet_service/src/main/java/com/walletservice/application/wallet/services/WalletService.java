@@ -1,13 +1,10 @@
 package com.walletservice.application.wallet.services;
 
-import java.sql.SQLException;
-import java.util.List;
+
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.QueryHints;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.retry.annotation.Backoff;
@@ -18,8 +15,6 @@ import com.walletservice.application.wallet.entities.Wallet;
 import com.walletservice.application.wallet.entities.WalletUpdateRequest;
 import com.walletservice.application.wallet.repositories.WalletRepository;
 
-import jakarta.persistence.LockModeType;
-import jakarta.persistence.QueryHint;
 
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
