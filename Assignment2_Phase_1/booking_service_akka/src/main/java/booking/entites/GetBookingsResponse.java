@@ -11,6 +11,8 @@ public class GetBookingsResponse {
    private int userId;
    private ActorRef<List<Booking>> replyTo;
    
+
+   
    public GetBookingsResponse(List<Booking> totalBookings, Counter counter, int userId, ActorRef<List<Booking>> replyTo) {
 	   this.totalBookings=totalBookings;
 	   this.counter=counter;

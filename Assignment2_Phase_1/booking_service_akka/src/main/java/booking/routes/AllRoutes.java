@@ -16,15 +16,13 @@ public class AllRoutes {
 	   private final TheatreRoutes theatreRoutes;
 	   private final ShowRoutes showRoutes;
 	   private final BookingRoutes bookingRoutes;
-	   //private final Duration askTimeout;
-	   //private final Scheduler scheduler;
+	  
 	   
 	   public AllRoutes(TheatreRoutes theatreRoutes , ShowRoutes showRoutes, BookingRoutes bookingRoutes) {
 		   this.theatreRoutes = theatreRoutes;
 		   this.showRoutes = showRoutes;
 		   this.bookingRoutes = bookingRoutes;
-		   //scheduler = system.scheduler();
-		   //askTimeout = system.settings().config().getDuration("my-app.routes.ask-timeout");
+		  
 	   }
 	   
 	   public Route allRoutes() {

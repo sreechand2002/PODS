@@ -101,16 +101,18 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
      return newReceiveBuilder()
     		 .onMessage(GetTheatres.class, this::onGetTheatre)
     		 .onMessage(GetShows.class, this::onGetShows)
-    		 .onMessage(ReturnedShowList.class, this::onReturnedShowList)
+    		 .onMessage(ReturnedShowList.class, this::onShowList)
     		 .onMessage(GetShowById.class, this::onGetShowById)
     		 .onMessage(CreateBooking.class, this::onCreateBooking)
     		 .onMessage(GetBookings.class, this::onGetBookings)
-    		 .onMessage(ReturnedBookingList.class, this::onReturnedBookingList)
+    		 .onMessage(ReturnedBookingList.class, this::onReturnBookingList)
     		 .onMessage(DeleteBookings.class, this::onDeleteBookings)
-    		 .onMessage(ReturnedDeleteBookings.class, this::onReturnedDeleteBookings)
+    		 .onMessage(ReturnedDeleteBookings.class, this::onReturnDeleteBookings)
     		 .build();
    }
    
+
+   //Return the list of theatres
    private Behavior<Command> onGetTheatre(GetTheatres command){
 	   command.replyTo().tell(new Theatres(Collections.unmodifiableList(new ArrayList<>(theatres))));
 	   return this;
@@ -134,7 +136,9 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
 	   return this;
    }
    
-   private Behavior<Command> onReturnedShowList(ReturnedShowList command){
+
+   //Add the show information to the list and send the list to the user
+   private Behavior<Command> onShowList(ReturnedShowList command){
 	   //System.out.printf("received massage from show\n");
 	   command.showList().getCounter().increment();
 	   if(command.showList().getShowResponse().getValid()==true) {
@@ -146,6 +150,8 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
 	   return this;
    }
    
+
+   //Get the show details by show_id
    private Behavior<Command> onGetShowById(GetShowById command){
 	   if(showActors.containsKey(command.show_id())) {
 		   this.showActors.get(command.show_id()).tell(new ShowActor.GetShow(command.replyTo()));
@@ -156,6 +162,8 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
 	   return this;
    }
    
+
+   //Create a booking
    private Behavior<Command> onCreateBooking(CreateBooking command){
 	   if(this.showActors.containsKey(command.booking().getShowId())) {
 		   this.bookingId++;
@@ -169,6 +177,8 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
 	   return this;
    }
    
+
+   //Get the list of bookings
    private Behavior<Command> onGetBookings(GetBookings command){
 	   List<Booking> totalBookings = new ArrayList<>();
 	   Counter counter=new Counter();
@@ -179,7 +189,9 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
 	   return this;
    }
    
-   private Behavior<Command> onReturnedBookingList(ReturnedBookingList command){
+
+   //Add the bookings to the list and send the list to the user
+   private Behavior<Command> onReturnBookingList(ReturnedBookingList command){
 	   command.getBookingsResponse().getCounter().increment();
 	   command.getBookingsResponse().getTotalBookings().addAll(command.getBookingsResponse().getShowBookings());
 	   if(command.getBookingsResponse().getCounter().getCount()==this.showActors.size()) {
@@ -188,6 +200,8 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
 	   return this;
    }
    
+
+   //Delete the bookings
    private Behavior<Command> onDeleteBookings(DeleteBookings command){
 	   Counter counter = new Counter();
 	   HasBooking hasBooking = new HasBooking(command.show_id(),command.user_id(),counter,command.replyTo());
@@ -205,7 +219,9 @@ public class BookingActor extends AbstractBehavior<BookingActor.Command> {
 	   return this;
    }
    
-   private Behavior<Command> onReturnedDeleteBookings(ReturnedDeleteBookings command){
+
+   //Check if the booking is valid and tell the user
+   private Behavior<Command> onReturnDeleteBookings(ReturnedDeleteBookings command){
 	   if(command.valid()==true) {
 		   command.hasBooking().setValid(true);
 	   }

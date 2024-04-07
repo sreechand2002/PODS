@@ -68,12 +68,16 @@ public class ShowActor extends AbstractBehavior<ShowActor.Command>{
 	    		 .build();
 	}
 	
+
+	//getting the show details
 	private Behavior<Command> onGetShow(GetShow command){
 		Show show=new Show(this.showInfo);
 		command.replyTo().tell(new GetShowResponse(true,show));
 		return this;
 	}
 	
+
+	//getting the show details by theatre id
 	private Behavior<Command> onGetShowByTheatreId(GetShowByTheatreId command){
 		ShowList showList = new ShowList(command.showList().getCounter(),
 				                         command.showList().getShows(),
@@ -91,6 +95,8 @@ public class ShowActor extends AbstractBehavior<ShowActor.Command>{
 		return this;
 	}
 	
+
+	//creating a booking
 	private Behavior<Command> onCreateBooking(CreateBooking command){
 		if(command.booking().getSeatsBooked()>this.showInfo.getSeatsAvailable()) {
 			command.booking().setId(-1);
@@ -144,6 +150,8 @@ public class ShowActor extends AbstractBehavior<ShowActor.Command>{
 		return this;
 	}
 	
+
+	//getting the bookings
 	private Behavior<Command> onGetBookings(GetBookings command){
 		List<Booking> showBookings = new ArrayList<>();
 		for(Booking booking : this.bookings) {
@@ -159,6 +167,8 @@ public class ShowActor extends AbstractBehavior<ShowActor.Command>{
 		return this;
 	}
 	
+
+	//deleting the bookings
 	private Behavior<Command> onDeleteBookings(DeleteBookings command){
 		List<Booking> bookingsToDelete=new ArrayList<>();
 		boolean valid=false;
