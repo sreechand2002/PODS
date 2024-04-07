@@ -13,7 +13,7 @@ import java.util.*;
 //#user-registry-actor
 public class UserRegistry extends AbstractBehavior<UserRegistry.Command>  {
 
-  // actor protocol
+ 
   sealed interface Command {}
 
   public final static record GetUsers(ActorRef<Users> replyTo) implements Command {}

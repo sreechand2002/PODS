@@ -29,6 +29,8 @@ public class BookingRoutes {
 			  askTimeout = system.settings().config().getDuration("my-app.routes.ask-timeout");
 		   }
 	   
+
+		
 	   private CompletionStage<Booking> createBooking(Booking booking){
 		   return AskPattern.ask(bookingActor, ref -> new BookingActor.CreateBooking(booking,ref) , askTimeout, scheduler);
 	   }
@@ -41,6 +43,8 @@ public class BookingRoutes {
 		   return AskPattern.ask(bookingActor, ref -> new BookingActor.DeleteBookings(user_id, show_id, ref), askTimeout, scheduler);
 	   }
 	   
+
+	   //Routes
 	   public Route bookingRoutes() {
 			  return concat( pathEnd( () -> 
 			                     concat( post(() ->  entity( Jackson.unmarshaller(Booking.class), booking ->

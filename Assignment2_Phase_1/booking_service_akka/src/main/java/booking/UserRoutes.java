@@ -20,10 +20,7 @@ import akka.http.javadsl.server.Route;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Routes can be defined in separated classes like shown in here
- */
-//#user-routes-class
+
 public class UserRoutes {
   //#user-routes-class
   private final static Logger log = LoggerFactory.getLogger(UserRoutes.class);

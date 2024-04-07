@@ -37,6 +37,8 @@ public class ShowRoutes {
 		   return AskPattern.ask(bookingActor, ref -> new BookingActor.GetShowById(show_id,ref) , askTimeout, scheduler);
 	   }
 	   
+
+	   //Routes
 	   public Route showRoutes() {
 			  return concat( path(integerSegment(), show_id ->
                                   get(() -> onSuccess(getShowById(show_id), show -> {
