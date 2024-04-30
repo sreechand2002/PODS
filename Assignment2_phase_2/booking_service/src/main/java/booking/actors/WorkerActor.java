@@ -25,11 +25,7 @@ public class WorkerActor extends AbstractBehavior<WorkerActor.Command>{
    // actor protocol
    public sealed interface Command extends CborSerializable{}
    
-   //public final static record GetTheatres(ActorRef<Theatres> replyTo) implements Command {}
-   
-   //public final static record Theatres(List<Theatre> theatres) {}
-   
-   //private final List<Theatre> theatres = new ArrayList<>();
+
 
    public final static record GetShowsResponse(boolean valid, List<Show> shows) implements CborSerializable {}
    
@@ -96,14 +92,14 @@ public class WorkerActor extends AbstractBehavior<WorkerActor.Command>{
    private Behavior<Command> onGetShows(GetShows command){
 	   	List<Show> shows = new ArrayList<>();
 	   	Counter counter=new Counter();
-	   	//tell each showActor to fill its details if the theatre_id exists
+	  
 		showActors.get(1).tell(new ShowActor.GetShowByTheatreId(new ShowList(counter,shows,command.replyTo(),command.theatre_id()), getContext().getSelf()));
 	   return this;
    }
    
    //Handle the reply from showActors 
    private Behavior<Command> onReturnedShowList(ReturnedShowList command){
-	   //increment the counter to keep track of how many showActors has replied
+	 
 	   command.showList().getCounter().increment();
 	   //add the show information if the theatre_id is valid
 	   if(command.showList().getShowResponse().getValid()==true) {
@@ -136,9 +132,6 @@ public class WorkerActor extends AbstractBehavior<WorkerActor.Command>{
    private Behavior<Command> onCreateBooking(CreateBooking command){
 	   //send the request to appropriate showActor
 	   if(this.showActors.containsKey(command.booking().getShowId())) {
-           //System.out.println(command.booking().getId());
-           //System.out.println(command.booking().getUserId());
-           //System.out.println(command.booking().getShowId());
 		   this.showActors.get(command.booking().getShowId()).tell(new ShowActor.CreateBooking(command.booking(),command.replyTo()));
 	   }
 	   //when the given show_id is invalid
@@ -153,20 +146,16 @@ public class WorkerActor extends AbstractBehavior<WorkerActor.Command>{
    private Behavior<Command> onGetBookings(GetBookings command){
 	   List<Booking> totalBookings = new ArrayList<>();
 	   Counter counter=new Counter();
-	   //this class will hold the responses from each showActor
 	   GetBookingsResponse getBookingsResponse = new GetBookingsResponse(totalBookings,counter,command.userId(),command.replyTo());
-	   //forward the request to each showActor so that they can respond with their respective list of bookings
 	   showActors.get(1).tell(new ShowActor.GetBookings(getBookingsResponse, getContext().getSelf()));
 	   return this;
    }
    
-   //handle the returned list of bookings from showActors
+
    private Behavior<Command> onReturnedBookingList(ReturnedBookingList command){
 	   //increment the counter to keep track of how many showActors has responded
 	   command.getBookingsResponse().getCounter().increment();
-	   //when all the showActors has responded with there list of bookings send the response
-       //System.out.println("counter is at "+command.getBookingsResponse().getCounter().getCount());
-       //System.out.println("size is "+this.showActors.size());
+
 	   if(command.getBookingsResponse().getCounter().getCount()==this.showActors.size()) {
 		   command.getBookingsResponse().getReplyTo().tell(new BookingsList(command.getBookingsResponse().getTotalBookings()));
 	   }
@@ -184,12 +173,12 @@ public class WorkerActor extends AbstractBehavior<WorkerActor.Command>{
 	   if(command.show_id()==-1) {
 		   this.showActors.get(1).tell(new ShowActor.DeleteBookings(hasBooking,  getContext().getSelf()));
 	   }
-	   //when the show_id is mentioned send the request to that
+	 
 	   else {
 		   if(this.showActors.containsKey(command.show_id())) {
 			   this.showActors.get(command.show_id()).tell(new ShowActor.DeleteBookings(hasBooking,  getContext().getSelf()));
 		   }
-		   //when the show_id is invalid
+		
 		   else {
 			   command.replyTo().tell(false);
 		   }
@@ -205,9 +194,7 @@ public class WorkerActor extends AbstractBehavior<WorkerActor.Command>{
 	   }
 	   //increment the counter and check if all the showActors has responded
 	   command.hasBooking().getCounter().increment();
-	   //if all the showActors has responded return the response
-       //System.out.println("counter is at "+command.hasBooking().getCounter().getCount());
-       //System.out.println("size is "+this.showActors.size());
+	 
 	   if(command.hasBooking().getCounter().getCount()==this.showActors.size()) {
 		   if(command.hasBooking().getVaild()) {
 			   command.hasBooking().getReplyTo().tell(true);
